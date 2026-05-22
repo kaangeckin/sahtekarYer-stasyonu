@@ -37,7 +37,26 @@ class StatusBar(QFrame):
                 lbl.setText(f"{key}  —")
             return
             
-        self.items["İRTİFA"].setText(f"İRTİFA  {data['altitude']:.0f} m")
-        self.items["HIZ"].setText(f"HIZ  {data['velocity']:.1f} m/s")
-        self.items["SİNYAL"].setText(f"SİNYAL GÜCÜ  {data['sinyal_gücü']} dBm")
-        self.items["KAYIP"].setText(f"KAYIP  {data['paket_kaybi']:.2f}%")
+        alt = data.get("altitude")
+        if alt is None:
+            self.items["İRTİFA"].setText("İRTİFA  —")
+        else:
+            self.items["İRTİFA"].setText(f"İRTİFA  {alt:.0f} m")
+
+        vel = data.get("velocity")
+        if vel is None:
+            self.items["HIZ"].setText("HIZ  —")
+        else:
+            self.items["HIZ"].setText(f"HIZ  {vel:.1f} m/s")
+
+        sig = data.get("sinyal_gücü")
+        if sig is None:
+            self.items["SİNYAL"].setText("SİNYAL GÜCÜ  —")
+        else:
+            self.items["SİNYAL"].setText(f"SİNYAL GÜCÜ  {sig} dBm")
+
+        loss = data.get("paket_kaybi")
+        if loss is None:
+            self.items["KAYIP"].setText("KAYIP  —")
+        else:
+            self.items["KAYIP"].setText(f"KAYIP  {loss:.2f}%")

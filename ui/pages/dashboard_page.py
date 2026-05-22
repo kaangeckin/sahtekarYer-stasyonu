@@ -1,4 +1,4 @@
-from PyQt5.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QStackedWidget, QLabel
+from PyQt5.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QLabel
 from PyQt5.QtCore import Qt
 from ui.widgets.rocket_widget import RocketWidget
 from ui.widgets.circular_gauge import CircularGauge
@@ -102,9 +102,6 @@ class DashboardPage(QWidget):
         for card in [self.card_gyro_x, self.card_gyro_y, self.card_gyro_z]:
             row3.addWidget(card)
         center_panel.addLayout(row3)
-        
-        # Kartların sayfaya yayılması için stretch'i kaldırdık
-
 
         content_layout.addLayout(center_panel, 1)
 
@@ -157,31 +154,39 @@ class DashboardPage(QWidget):
         
         # Kalman toggled values
         if self.kalman_enabled:
-            vel = data.get("velocity_kalman", data["velocity"])
-            alt = data.get("altitude_kalman", data["altitude"])
-            v_vel = data.get("vertical_velocity_kalman", data["vertical_velocity"])
+            vel = data.get("velocity_kalman", data.get("velocity"))
+            alt = data.get("altitude_kalman", data.get("altitude"))
+            v_vel = data.get("vertical_velocity_kalman", data.get("vertical_velocity"))
+            press = data.get("pressure_kalman", data.get("pressure"))
         else:
-            vel = data["velocity"]
-            alt = data["altitude"]
-            v_vel = data["vertical_velocity"]
+            vel = data.get("velocity_raw", data.get("velocity"))
+            alt = data.get("altitude_raw", data.get("altitude"))
+            v_vel = data.get("vertical_velocity_raw", data.get("vertical_velocity"))
+            press = data.get("pressure_raw", data.get("pressure"))
 
         self.card_velocity.update_value(vel)
         self.card_altitude.update_value(alt)
-        self.card_temperature.update_value(data["temperature"])
-        self.card_pressure.update_value(data["pressure"])
-        self.card_accel_x.update_value(data["accel_x"])
-        self.card_accel_y.update_value(data["accel_y"])
-        self.card_accel_z.update_value(data["accel_z"])
+        self.card_temperature.update_value(data.get("temperature"))
+        self.card_pressure.update_value(press)
+        self.card_accel_x.update_value(data.get("accel_x"))
+        self.card_accel_y.update_value(data.get("accel_y"))
+        self.card_accel_z.update_value(data.get("accel_z"))
         self.card_vertical_velocity.update_value(v_vel)
-        self.card_gyro_x.update_value(data["gyro_x"])
-        self.card_gyro_y.update_value(data["gyro_y"])
-        self.card_gyro_z.update_value(data["gyro_z"])
+        self.card_gyro_x.update_value(data.get("gyro_x"))
+        self.card_gyro_y.update_value(data.get("gyro_y"))
+        self.card_gyro_z.update_value(data.get("gyro_z"))
 
-        self.gps_panel.update_data(data["latitude"], data["longitude"])
+        self.gps_panel.update_data(data.get("latitude"), data.get("longitude"))
 
         self.gauge_vel.set_value(vel)
         self.gauge_alt.set_value(alt)
 
-        pitch = math.degrees(math.atan2(data["accel_x"], abs(data["accel_z"])))
-        roll  = math.degrees(math.atan2(data["accel_y"], abs(data["accel_z"])))
-        self.rocket_widget.set_orientation(pitch, roll * 0.3)
+        acc_x = data.get("accel_x")
+        acc_y = data.get("accel_y")
+        acc_z = data.get("accel_z")
+        if acc_x is not None and acc_y is not None and acc_z is not None and acc_z != 0:
+            pitch = math.degrees(math.atan2(acc_x, abs(acc_z)))
+            roll  = math.degrees(math.atan2(acc_y, abs(acc_z)))
+            self.rocket_widget.set_orientation(pitch, roll * 0.3)
+        else:
+            self.rocket_widget.set_orientation(0, 0)

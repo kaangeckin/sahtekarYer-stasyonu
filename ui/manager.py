@@ -27,3 +27,4 @@ class UIManager:
 
     def show(self):
         self.window.show()
+        self.window.install_space_filter()

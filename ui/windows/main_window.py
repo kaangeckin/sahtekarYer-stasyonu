@@ -125,3 +125,20 @@ class MainWindow(QMainWindow):
         if success:
             self.main_stack.setCurrentWidget(self.dashboard_container)
             # Controller can hook into this if needed
+
+    def install_space_filter(self):
+        """QApplication seviyesinde event filter kurarak Space tuşunu yakalar.
+        Bu metot main.py'dan çağrılmalıdır (app oluşturulduktan sonra).
+        """
+        from PyQt5.QtWidgets import QApplication
+        QApplication.instance().installEventFilter(self)
+
+    def eventFilter(self, obj, event):
+        from PyQt5.QtCore import QEvent, Qt
+        if event.type() == QEvent.KeyPress and event.key() == Qt.Key_Space:
+            # Sadece dashboard aktifken Space'i yakala
+            if self.main_stack.currentWidget() == self.dashboard_container:
+                self.state_bus.space_pressed.emit()
+                print("[KLAVYE] Space tuşu algılandı — sinyal gönderildi.")
+                return True  # Event'i yut, başka widget'a iletme
+        return super().eventFilter(obj, event)

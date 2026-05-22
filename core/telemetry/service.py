@@ -21,10 +21,12 @@ class TelemetryService(QThread):
         self.kalman_altitude = KalmanFilter1D(process_noise=0.1, measurement_noise=100.0, estimated_error=1.0)
         self.kalman_velocity = KalmanFilter1D(process_noise=0.05, measurement_noise=4.0, estimated_error=1.0)
         self.kalman_vertical_velocity = KalmanFilter1D(process_noise=0.05, measurement_noise=1.0, estimated_error=1.0)
+        self.kalman_pressure = KalmanFilter1D(process_noise=0.01, measurement_noise=10.0, estimated_error=1.0)
         
         # Sinyal Bağlantıları
         self.state_bus.connect_serial.connect(self.handle_connect_serial)
         self.state_bus.disconnect_serial.connect(self.handle_disconnect_serial)
+        self.state_bus.space_pressed.connect(self.handle_space_pressed)
 
     def handle_connect_serial(self, port, baudrate):
         from core.telemetry.providers.serial_port import SerialPortProvider
@@ -50,15 +52,31 @@ class TelemetryService(QThread):
             self._paused = True
         elif cmd == "clear":
             self._paused = True
+            if hasattr(self.simulator_provider, "reset"):
+                self.simulator_provider.reset()
             self.kalman_altitude.reset()
             self.kalman_velocity.reset()
             self.kalman_vertical_velocity.reset()
+            self.kalman_pressure.reset()
             self.state_bus.telemetry_updated.emit({})
+
+    def handle_space_pressed(self):
+        """Space tuşuna basıldığında simülatördeki yönü değiştirir."""
+        if hasattr(self.simulator_provider, "toggle_direction"):
+            self.simulator_provider.toggle_direction()
+            
+        # Simülatördeki bu inanılmaz ani değişimin Kalman filtresi tarafından
+        # "gürültü" sanılıp 4-5 saniye geciktirilmesini (lag) engellemek için
+        # filtreleri sıfırlıyoruz. Böylece UI tam 1 saniyelik geçişi olduğu gibi görür.
+        self.kalman_altitude.reset()
+        self.kalman_velocity.reset()
+        self.kalman_vertical_velocity.reset()
+        self.kalman_pressure.reset()
 
     def run(self):
         while self._running:
             if self._paused:
-                time.sleep(0.1)
+                time.sleep(0.02)  # 50Hz yüksek frekans
                 continue
                 
             # Sağlayıcıdan veriyi al
@@ -66,21 +84,45 @@ class TelemetryService(QThread):
             
             if data:
                 if "altitude" in data:
-                    data["altitude_raw"] = data["altitude"]
-                    data["altitude_kalman"] = round(self.kalman_altitude.update(data["altitude"]), 1)
-                    data["altitude"] = data["altitude_kalman"]
+                    if data["altitude"] is not None:
+                        data["altitude_raw"] = data["altitude"]
+                        data["altitude_kalman"] = round(self.kalman_altitude.update(data["altitude"]), 1)
+                        data["altitude"] = data["altitude_kalman"]
+                    else:
+                        data["altitude_raw"] = None
+                        data["altitude_kalman"] = None
+                        data["altitude"] = None
                 if "velocity" in data:
-                    data["velocity_raw"] = data["velocity"]
-                    data["velocity_kalman"] = round(self.kalman_velocity.update(data["velocity"]), 1)
-                    data["velocity"] = data["velocity_kalman"]
+                    if data["velocity"] is not None:
+                        data["velocity_raw"] = data["velocity"]
+                        data["velocity_kalman"] = round(self.kalman_velocity.update(data["velocity"]), 1)
+                        data["velocity"] = data["velocity_kalman"]
+                    else:
+                        data["velocity_raw"] = None
+                        data["velocity_kalman"] = None
+                        data["velocity"] = None
                 if "vertical_velocity" in data:
-                    data["vertical_velocity_raw"] = data["vertical_velocity"]
-                    data["vertical_velocity_kalman"] = round(self.kalman_vertical_velocity.update(data["vertical_velocity"]), 1)
-                    data["vertical_velocity"] = data["vertical_velocity_kalman"]
+                    if data["vertical_velocity"] is not None:
+                        data["vertical_velocity_raw"] = data["vertical_velocity"]
+                        data["vertical_velocity_kalman"] = round(self.kalman_vertical_velocity.update(data["vertical_velocity"]), 1)
+                        data["vertical_velocity"] = data["vertical_velocity_kalman"]
+                    else:
+                        data["vertical_velocity_raw"] = None
+                        data["vertical_velocity_kalman"] = None
+                        data["vertical_velocity"] = None
+                if "pressure" in data:
+                    if data["pressure"] is not None:
+                        data["pressure_raw"] = data["pressure"]
+                        data["pressure_kalman"] = round(self.kalman_pressure.update(data["pressure"]), 1)
+                        data["pressure"] = data["pressure_kalman"]
+                    else:
+                        data["pressure_raw"] = None
+                        data["pressure_kalman"] = None
+                        data["pressure"] = None
             
                 # Veriyi StateBus üzerinden yayınla
                 self.state_bus.telemetry_updated.emit(data)
-            time.sleep(0.1)
+            time.sleep(0.02)  # 50Hz yüksek frekans
 
     def stop(self):
         self._running = False

@@ -154,16 +154,17 @@ class DataTablePage(QWidget):
             
         # Veri eşlemesi
         param_map = {
-            "HIZ (m/s)":      data.get("velocity"),
+            "HIZ (m/s)":      data.get("velocity_raw", data.get("velocity")),
             "HIZ (Kalman) (m/s)": data.get("velocity_kalman"),
-            "İRTİFA (m)":     data.get("altitude"),
+            "İRTİFA (m)":     data.get("altitude_raw", data.get("altitude")),
             "İRTİFA (Kalman) (m)": data.get("altitude_kalman"),
             "SICAKLIK (°C)":  data.get("temperature"),
-            "BASINÇ (hPa)":   data.get("pressure"),
+            "BASINÇ (hPa)":   data.get("pressure_raw", data.get("pressure")),
+            "BASINÇ (Kalman) (hPa)": data.get("pressure_kalman"),
             "İVME X (m/s²)":  data.get("accel_x"),
             "İVME Y (m/s²)":  data.get("accel_y"),
             "İVME Z (m/s²)":  data.get("accel_z"),
-            "DİKEY HIZ (m/s)":data.get("vertical_velocity"),
+            "DİKEY HIZ (m/s)":data.get("vertical_velocity_raw", data.get("vertical_velocity")),
             "DİKEY HIZ (Kalman) (m/s)": data.get("vertical_velocity_kalman"),
             "ω X (°/s)":      data.get("gyro_x"),
             "ω Y (°/s)":      data.get("gyro_y"),
@@ -183,7 +184,7 @@ class DataTablePage(QWidget):
             if value is not None:
                 # Sayısal değerleri formatla
                 if isinstance(value, float):
-                    if param in ["İRTİFA (m)", "İRTİFA (Kalman) (m)", "HIZ (m/s)", "HIZ (Kalman) (m/s)", "BASINÇ (hPa)", "DİKEY HIZ (m/s)", "DİKEY HIZ (Kalman) (m/s)"]:
+                    if param in ["İRTİFA (m)", "İRTİFA (Kalman) (m)", "HIZ (m/s)", "HIZ (Kalman) (m/s)", "BASINÇ (hPa)", "BASINÇ (Kalman) (hPa)", "DİKEY HIZ (m/s)", "DİKEY HIZ (Kalman) (m/s)"]:
                         display_value = f"{value:.1f}"
                     elif param in ["SICAKLIK (°C)"]:
                         display_value = f"{value:.1f}"
@@ -202,3 +203,6 @@ class DataTablePage(QWidget):
                     
                 self.table.item(i, 1).setText(display_value)
                 self.table.item(i, 1).setForeground(QColor(DATA_COLORS.get(param, COLORS["text_primary"])))
+            else:
+                self.table.item(i, 1).setText("—")
+                self.table.item(i, 1).setForeground(QColor(COLORS["text_secondary"]))

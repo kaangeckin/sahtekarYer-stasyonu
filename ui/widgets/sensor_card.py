@@ -49,10 +49,16 @@ class SensorCard(QFrame):
 
     def update_value(self, v):
         self._value = v
-        self.val_lbl.setText(str(v))
-        if self.graph:
-            if v == "—":
+        if v is None or v == "—":
+            self.val_lbl.setText("—")
+            if self.graph:
                 self.graph.data.clear()
                 self.graph.update()
-            else:
-                self.graph.add_value(float(v))
+        else:
+            self.val_lbl.setText(str(v))
+            if self.graph:
+                try:
+                    self.graph.add_value(float(v))
+                except (ValueError, TypeError):
+                    self.graph.data.clear()
+                    self.graph.update()

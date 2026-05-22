@@ -1,0 +1,6 @@
+velocity,altitude,accel_x,accel_y,accel_z,temperature,pressure,latitude,longitude,sinyal_gücü,paket_no,paket_kaybi,vertical_velocity,gyro_x,gyro_y,gyro_z,timestamp,altitude_raw,altitude_kalman,velocity_raw,velocity_kalman,vertical_velocity_raw,vertical_velocity_kalman,pressure_raw,pressure_kalman
+,3.1,,,,,1012.0,,,,179,,,,,,14:12:26.799,3.1,3.1,,,,,1012.0,1012.0
+,3.1,,,,,1012.0,,,,180,,,,,,14:12:26.900,3.1,3.1,,,,,1012.0,1012.0
+,3.1,,,,,1012.0,,,,181,,,,,,14:12:27.000,3.1,3.1,,,,,1012.0,1012.0
+,3.1,,,,,1012.0,,,,182,,,,,,14:12:27.101,3.1,3.1,,,,,1012.0,1012.0
+,3.1,,,,,1012.0,,,,183,,,,,,14:12:27.201,3.1,3.1,,,,,1012.0,1012.0

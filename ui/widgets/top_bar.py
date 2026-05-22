@@ -94,8 +94,15 @@ class TopBar(QFrame):
             self.time_lbl.setText("")
             return
             
-        self.status_items["PAKET"].setText(str(data["paket_no"]))
+        pkt = data.get("paket_no")
+        self.status_items["PAKET"].setText(str(pkt) if pkt is not None else "—")
         self.status_items["GECİKME"].setText("64ms")
-        self.status_items["SİNYAL"].setText(f"{data['sinyal_gücü']} dBm")
-        self.status_items["KAYIP"].setText(f"{data['paket_kaybi']}%")
-        self.time_lbl.setText(data["timestamp"])
+        
+        sig = data.get("sinyal_gücü")
+        self.status_items["SİNYAL"].setText(f"{sig} dBm" if sig is not None else "—")
+        
+        loss = data.get("paket_kaybi")
+        self.status_items["KAYIP"].setText(f"{loss}%" if loss is not None else "—")
+        
+        ts = data.get("timestamp")
+        self.time_lbl.setText(str(ts) if ts is not None else "")

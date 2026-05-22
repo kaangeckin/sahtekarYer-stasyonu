@@ -18,6 +18,9 @@ class StateBus(QObject):
     # Kayıt aralığı (saniye cinsinden)
     log_interval_changed = pyqtSignal(float)
 
+    # Klavye space tuşu tetikleyicisi
+    space_pressed = pyqtSignal()
+
     # Seri port bağlantı sinyalleri
     connect_serial = pyqtSignal(str, int)  # port, baudrate
     disconnect_serial = pyqtSignal()

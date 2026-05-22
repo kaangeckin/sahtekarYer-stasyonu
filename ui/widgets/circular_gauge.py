@@ -15,7 +15,16 @@ class CircularGauge(QWidget):
         self.setFixedSize(120, 120)
 
     def set_value(self, v):
-        self.value = v
+        if v is None:
+            self.value = 0.0
+            self.is_none = True
+        else:
+            try:
+                self.value = float(v)
+                self.is_none = False
+            except (ValueError, TypeError):
+                self.value = 0.0
+                self.is_none = True
         self.update()
 
     def paintEvent(self, event):
@@ -45,7 +54,8 @@ class CircularGauge(QWidget):
         # Değer
         p.setPen(QPen(QColor(COLORS["text_primary"])))
         p.setFont(QFont("Segoe UI", 18, QFont.Bold))
-        p.drawText(QRect(0, cy - 26, w, 30), Qt.AlignCenter, f"{self.value:.1f}")
+        display_val = "—" if getattr(self, 'is_none', False) else f"{self.value:.1f}"
+        p.drawText(QRect(0, cy - 26, w, 30), Qt.AlignCenter, display_val)
 
         # Label + birim
         p.setPen(QPen(QColor(COLORS["text_secondary"])))

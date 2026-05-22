@@ -31,8 +31,14 @@ class GPSPanel(QFrame):
         layout.addWidget(unit)
 
     def update_data(self, lat, lon):
-        self.lat_lbl.setText(f"φ {lat:.6f}")
-        self.lon_lbl.setText(f"λ {lon:.6f}")
+        if lat is None:
+            self.lat_lbl.setText("φ —")
+        else:
+            self.lat_lbl.setText(f"φ {lat:.6f}")
+        if lon is None:
+            self.lon_lbl.setText("λ —")
+        else:
+            self.lon_lbl.setText(f"λ {lon:.6f}")
 
 
 class BatteryPanel(QFrame):
